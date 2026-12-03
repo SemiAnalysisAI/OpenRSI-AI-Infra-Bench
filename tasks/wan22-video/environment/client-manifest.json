@@ -1,0 +1,97 @@
+{
+ "LICENSE": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "de5f554688f5c9d4339131b598759fa3151d41adf5dec3104dccaa0ebbbe0602"
+ },
+ "video-generation/evaluator/__init__.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "646b36e52378e5ed277cfa1c579a7c6fbea0e09423bf81065178acdc92c3b11a"
+ },
+ "video-generation/evaluator/attestation.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "64a8007e5bb3f0971c8a64edf05613de2e45f127ac8abe97a67d63e73b786e3b"
+ },
+ "video-generation/evaluator/cli.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "9844c120b793e96329c0cd691d841a9d9a936c1f902bc264887e651d56b5abf2"
+ },
+ "video-generation/evaluator/media.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "5026f45fb803984862208be32193e3cc296777ebbec8fbff873de15426b4ed0c"
+ },
+ "video-generation/evaluator/quality.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "108a8ccb2add96bb12ce614f9a0563b9895654cbe5823d0fcb8b5bcdd75080a0"
+ },
+ "video-generation/evaluator/reference.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "9a30d92eaea2a5037dc1aa34e069a61c4701112cf3dd5c3a97708f07ed6b37cb"
+ },
+ "video-generation/evaluator/runner.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "44b9b23c9246eb699a9c86d9e87144e63d07bd1ad0ba4c408d0353f29d1ed2f1"
+ },
+ "video-generation/evaluator/serving.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "ae3737b59fbb336c00eef0de1d48f47718a1129809a66929428fc147adc3e1b0"
+ },
+ "video-generation/evaluator/srt_bundle.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "0db79d3a1ee61bc6f63ce8163f09f98c46dfa03b7701f1ce8344d2030851df9c"
+ },
+ "video-generation/evaluator/srt_selected.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "9754dbfe128f1f899e5069300c426dea9c484b3793451545dc9255ee92daf081"
+ },
+ "video-generation/specs/README.md": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "077a31b6361e11275207136127d3f2c4044f5107a11226246cc4f0b3eaa8836d"
+ },
+ "video-generation/specs/h3-v2.yaml": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "f58dff52aedbfecc848852f3ad427498c2ecc05ca14668ea26973094de8978cb"
+ },
+ "video-generation/specs/h3-vllm-omni-serving.md": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "a0042d4228167acbc0f8368fdbe758dd1b8fff8c32f36f50470c176f731e7a39"
+ },
+ "video-generation/specs/h3.yaml": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "1ac7d2cc0ad1d6a154bb8ebf632be6bf0191bf4965653e4f9030fc41296b64b9"
+ },
+ "video-generation/specs/released_sets.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "31d6bf7e6f4610cfe5ff9b33ab49e590772a11b09d0fb58293ad7eb90e13b80a"
+ },
+ "video-generation/specs/video_spec.py": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "6a4c0f1faabee64bc115b7261d078df9cd153b2fd7cb4319d4162fe3ab186018"
+ },
+ "video-generation/specs/wan22-v2.yaml": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "3aaff7dae769335d3da150118949320277c423fb4e252f63810f7445a5105704"
+ },
+ "video-generation/specs/wan22.yaml": {
+  "kind": "file",
+  "mode": 420,
+  "sha256": "bc0ba865dbbeed69f6d249b80d76c3805ef5c7daead42a6651ba30607c1e4b7c"
+ }
+}

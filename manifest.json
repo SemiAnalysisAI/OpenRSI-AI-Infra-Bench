@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "repository": "OpenRSI-Foundation/OpenRSI-AI-Infra-Bench",
-  "task_count": 9,
+  "task_count": 10,
   "files": {
     "tasks/cosyvoice3-dual-mode/README.md": {
       "sha256": "f7bfb6988437fd25162af195f91f37ed1d6cbe9a6b01ac33df7a7fb9a5151692",
@@ -1019,6 +1019,111 @@
       "mode": "100644"
     },
     "tasks/qwen3-tts-1.7b-dual-mode/tests/test.sh": {
+      "sha256": "86d1d5846141a5369c7c87a6e52e6c84e957f0b2620227e7ac5a2cceb575638f",
+      "bytes": 98,
+      "mode": "100755"
+    },
+    "tasks/wan22-video/README.md": {
+      "sha256": "e10a21e12f100e115c1cf942456aae37df06b1b30c11a566c99b917676bc535a",
+      "bytes": 8769,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/environment/Dockerfile": {
+      "sha256": "4eb5b7b9bef9c406ffed11738cd10eff7f13b42cd600b138c5a79ad283dedc74",
+      "bytes": 824,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/environment/assets.json": {
+      "sha256": "eba1852ab1d26cf656b29463a63914ed6cef2264af91acf0bfb34437471aa0d7",
+      "bytes": 8348,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/environment/client-manifest.json": {
+      "sha256": "1c1aa47d67bef056ac87ab8ab08a66f98acd232f2e05f3fdb3398a2ec08ab546",
+      "bytes": 3010,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/environment/docker-compose.yaml": {
+      "sha256": "5220096c03c448049ef1c3869261287ba87f6ef9ce5f1f4d9699f1872090ea6d",
+      "bytes": 77,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/environment/prepare.py": {
+      "sha256": "ac370353aded6928d1914e90eacef593194db0bf5302c7271b6930c1cf422bc2",
+      "bytes": 3398,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/environment/source-manifest.json": {
+      "sha256": "43293f4e178dcacc8501f0b1bc5eadbe9947099175d36e449857ee47692a1937",
+      "bytes": 1146716,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/generation/make_manifests.py": {
+      "sha256": "0117005bf3b7e69f455abf286fe5deacf0765b651455680fd3fcf0f19fa5fff1",
+      "bytes": 3804,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/generation/test_judge.py": {
+      "sha256": "fa49cbd4f838571dd1fa7f21c049b4b4c36e28be6d16db98195598fcfb212cc0",
+      "bytes": 5969,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/instruction.md": {
+      "sha256": "d7e9942255cdd6bba17e7586679dfb17da257776ad70e86f366a088dc9b4d276",
+      "bytes": 10559,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/solution/solve.sh": {
+      "sha256": "4e0be20f81ea279149abcba55e9a2a78f0f19499421b9b720fc0a859987572e5",
+      "bytes": 286,
+      "mode": "100755"
+    },
+    "tasks/wan22-video/task.toml": {
+      "sha256": "518bd1f43525df2588aa066b9437d9b25bbe1e025517f3abd0a735bc5faa0a06",
+      "bytes": 1933,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/tests/collect.py": {
+      "sha256": "32fb9aaa9b2e4ba9e1d745cebf183689b3efef729ba792f190627fb597209b46",
+      "bytes": 1436,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/tests/common.py": {
+      "sha256": "2673c89cfe4d95b1c99d809e0fb945bdf3138723a34b01be220a4e893cc71db0",
+      "bytes": 10661,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/tests/evaluate.py": {
+      "sha256": "299eed2d57f21c364aedba85271122be5077f9776c1b582ef98185acf0fc689c",
+      "bytes": 5465,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/tests/guard.py": {
+      "sha256": "f233dd3cd558a83b8b384b82c4648b78d0ae85181f5ac313890893605f6f5f23",
+      "bytes": 3445,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/tests/judge.py": {
+      "sha256": "21f00a75e7af04f58e056ff24067d2cd13bf35d65b0e54d9f725be05c5aef23e",
+      "bytes": 7573,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/tests/plan.py": {
+      "sha256": "ad66a00743ed1e7bc8c97ab22f8ce55729dc9f970212b44f71dd3982c0ff05e2",
+      "bytes": 2784,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/tests/protocol.json": {
+      "sha256": "6568b013c0589eb7cbae78b0a7a8bd347c40fcf6f13ed6f2300996d6233b5965",
+      "bytes": 1939,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/tests/session.py": {
+      "sha256": "346226e34aefe9c960c5ef4b2ea93e8b1c6f7d87bb9aba3dd1704a9cbe4371e4",
+      "bytes": 8113,
+      "mode": "100644"
+    },
+    "tasks/wan22-video/tests/test.sh": {
       "sha256": "86d1d5846141a5369c7c87a6e52e6c84e957f0b2620227e7ac5a2cceb575638f",
       "bytes": 98,
       "mode": "100755"

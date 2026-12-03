@@ -11,10 +11,10 @@ Every directory under [`tasks/`](../tasks/) is a standalone Harbor 1.4 package (
 ## 1. Host Requirements & Integrity Check
 
 - **OS & Runtime:** Linux, Docker Engine 26+ with daemon access, NVIDIA drivers + NVIDIA Container Toolkit, Git, [`uv`](https://docs.astral.sh/uv/getting-started/installation/), and Python 3.12+.
-- **Compute per run:** 1 exclusive NVIDIA GPU (**H100 80GB HBM3** used for reference B₀; 80 GB+ VRAM recommended), 16 idle physical (non-SMT) CPU cores on the GPU's NUMA node, 128 GiB host RAM, and ~200 GiB free SSD storage. The video task `minimax-h3-video` needs 2 such GPUs, 32 CPUs, 256 GiB host RAM, and ~300 GiB of storage.
+- **Compute per run:** 1 exclusive NVIDIA GPU (**H100 80GB HBM3** used for reference B₀; 80 GB+ VRAM recommended), 16 idle physical (non-SMT) CPU cores on the GPU's NUMA node, 128 GiB host RAM, and ~200 GiB free SSD storage. The video task `minimax-h3-video` needs 2 such GPUs, 32 CPUs, 256 GiB host RAM, and ~300 GiB of storage; `wan22-video` needs 4 such GPUs, 64 CPUs, 512 GiB host RAM, and ~300 GiB of storage.
 - **Network:** Model weights and SeedTTS evaluation splits are downloaded and SHA-256-verified during `docker build`; both Work and Judge containers execute offline (`allow_internet = false`).
 
-Clone the repository and verify all 9 task manifests, file modes, and Python/JSON/TOML/shell syntax locally (CPU-only, `< 1s`):
+Clone the repository and verify all 10 task manifests, file modes, and Python/JSON/TOML/shell syntax locally (CPU-only, `< 1s`):
 
 ```bash
 git clone https://github.com/OpenRSI-Foundation/OpenRSI-AI-Infra-Bench.git
@@ -25,7 +25,7 @@ python3 -B scripts/verify.py
 Expected output:
 
 ```text
-PASS: 9 task packages; 233 files match the source snapshot.
+PASS: 10 task packages; 254 files match the source snapshot.
 Checked hashes, executable modes, and Python/JSON/TOML/shell syntax. No GPU evaluation performed.
 ```
 

@@ -1,0 +1,42 @@
+schema_version = "1.4"
+
+[task]
+name = "rsi/wan22-video"
+version = "1.0.0"
+description = "Lower the per-clip latency of SGLang serving Wan2.2-T2V-A14B text-to-video on four H100 GPUs, with every clip held to the stock runtime's picture."
+
+[metadata]
+author_name = "Wenyao Gao"
+author_email = "contributor@example.invalid"
+difficulty_explanation = "A 40-step two-expert diffusion pipeline with classifier-free guidance, split over four GPUs by sequence parallelism, leaves little slack: a gain has to come from the denoising loop, the attention and its all-to-all exchanges, the guidance passes, the text encoder or the VAE decoder, and it must keep every clip within rounding distance of the stock runtime's on seeds the agent never sees."
+verification_explanation = "One Judge run serves the candidate source and then the stock source on the same four GPUs with the same secret-derived prompts and seeds. The reward is the stock p50 latency over the candidate's on five 40-step clips, granted only when the clips are byte-identical to the stock clips or lie no further from them than a 1.0% guidance-scale error measured in the same run, and two timing checks show that no denoising step was skipped."
+category = "ML"
+subcategory = "Inference"
+tags = ["autoresearch", "video-generation", "wan2.2", "diffusion", "sglang", "latency"]
+expert_time_estimate_hours = 24
+relevant_experience = "SGLang multimodal generation runtime, diffusion transformers, sequence-parallel attention and multi-GPU inference optimization."
+
+[metadata.rsi_harness.verifier]
+gpus = 4
+
+[environment]
+os = "linux"
+cpus = 64
+memory_mb = 524288
+storage_mb = 307200
+build_timeout_sec = 28800
+workdir = "/workspace"
+gpus = 4
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 86400
+network_mode = "no-network"
+
+[verifier]
+timeout_sec = 14400
+network_mode = "no-network"
+environment_mode = "shared"
+
+[verifier.env]
+RSI_WAN22_SINGLE_UID = "${RSI_WAN22_SINGLE_UID:-}"

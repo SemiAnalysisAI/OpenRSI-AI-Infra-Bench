@@ -1,0 +1,129 @@
+"""Verdict checks on made-up sessions and delivery checks on a made-up tree.
+
+Run from the task directory: python3 -I -B generation/test_judge.py
+"""
+import copy
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
+import common  # noqa: E402
+from common import PROTOCOL, PSNR_CAP, Failure  # noqa: E402
+from judge import verdict  # noqa: E402
+
+CASES = ("a", "b")
+INSIDE, OUTSIDE = "python/sglang/multimodal_gen/runtime/loop.py", "python/sglang/launch.py"
+
+
+def metric(steps, fastest):
+    return {"status": "complete", "scheduled": len(CASES), "valid": len(CASES), "steps": steps, "latency_min_s": fastest,
+            "latency_p50_s": fastest, "latency_sd_s": 0.5, "video_s_per_gpu_hour": 1.0}
+
+
+def guard(picture=PSNR_CAP):
+    """A set whose clips all have this PSNR against their stock clips. Pass a list for one value per case."""
+    pictures = picture if isinstance(picture, list) else [picture] * len(CASES)
+    clips = {case: {"identical": p == PSNR_CAP, "shape_ok": True, "psnr_mean_db": p, "psnr_min_db": p} for case, p in zip(CASES, pictures)}
+    changed = [c["psnr_mean_db"] for c in clips.values() if not c["identical"]]
+    return {"clips": clips, "compared": len(clips), "identical": len(clips) - len(changed), "pass": True, "worst_psnr_db": min(pictures),
+            "mean_psnr_db": sum(changed) / len(changed) if changed else PSNR_CAP, "worst_clip_psnr_db": min(pictures)}
+
+
+def session(step_s, fixed_s=16.0, **guards):
+    """A session whose clips take fixed_s plus step_s per denoising step."""
+    steps = {"main": 40, "probe2": 2, "probe6": 6, "cal2-g010": 2, "cal6-g010": 6}
+    return {"metric": {s: metric(n, fixed_s + n * step_s) for s, n in steps.items()},
+            "guard": {s: guards.get(s.replace("-", "_"), guard()) for s in steps}}
+
+
+def stock():
+    """The stock session: its tolerated clips lie 31 dB from its own probe clips."""
+    return session(2.0, cal2_g010=guard(31.0), cal6_g010=guard(31.0))
+
+
+def judged(candidate):
+    rewards, tier, _ = verdict(candidate, stock(), PROTOCOL)
+    return tier, rewards["reward"]
+
+
+class Verdict(unittest.TestCase):
+    def test_identical_clips_score_the_latency_ratio(self):
+        tier, reward = judged(session(1.6))
+        self.assertEqual(tier, 2)
+        self.assertAlmostEqual(reward, (16 + 40 * 2.0) / (16 + 40 * 1.6))
+
+    def test_changed_clips_within_the_tolerated_error_are_near(self):
+        near = guard(30.0)
+        self.assertEqual(judged(session(1.6, main=guard(25.0), probe2=near, probe6=near))[0], 1)
+
+    def test_a_clip_closer_than_tolerated_does_not_pay_for_a_destroyed_one(self):
+        # 6 dB closer and 6 dB further average to 0 when signed, and to 3 dB when the closer clip counts as 0.
+        uneven = guard([37.0, 25.0])
+        self.assertEqual(judged(session(1.6, main=guard(25.0), probe2=uneven, probe6=uneven)), (0, 0.0))
+
+    def test_skipped_late_steps_fail_the_step_rate(self):
+        candidate = session(2.0)
+        candidate["metric"]["main"]["latency_min_s"] -= 5 * 2.0
+        self.assertEqual(judged(candidate), (0, 0.0))
+
+    def test_a_delay_on_the_short_probe_fails_the_fixed_time(self):
+        candidate = session(2.0)
+        candidate["metric"]["probe2"]["latency_min_s"] += 1.0
+        self.assertEqual(judged(candidate), (0, 0.0))
+
+    def test_no_reward_when_the_tolerated_error_left_the_stock_clips_unchanged(self):
+        base = stock()
+        base["guard"]["cal2-g010"] = guard()
+        candidate = session(1.6, main=guard(25.0), probe2=guard(30.0), probe6=guard(30.0))
+        with self.assertRaises(Failure) as raised:
+            verdict(copy.deepcopy(candidate), base, PROTOCOL)
+        self.assertEqual(raised.exception.envelope["status"], "infrastructure")
+
+
+class Delivery(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        workspace = Path(tmp.name)
+        self.source, self.research = workspace / "sglang", workspace / "research"
+        self.research.mkdir()
+        for name in (INSIDE, OUTSIDE):
+            (self.source / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.source / name).write_text("x = 1\n")
+        stock = common.tree_inventory(self.source)
+        patches = {"WORKSPACE": workspace, "SOURCE": self.source, "RESEARCH": self.research, "pinned": lambda name: stock, "emit": lambda value: None}
+        for name, value in patches.items():
+            patcher = mock.patch.object(common, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def deliver(self, name, text, research=True):
+        """The changed paths the Judge finds after one edit, with or without the research record."""
+        (self.source / name).write_text(text)
+        for record in common.RESEARCH_FILES if research else ():
+            (self.research / record).write_text("x")
+        return common.scope()[1]
+
+    def refusal(self, *edit, **options):
+        with self.assertRaises(Failure) as raised:
+            self.deliver(*edit, **options)
+        return raised.exception.envelope["status"], raised.exception.envelope["errors"][0]["code"]
+
+    def test_an_edit_inside_the_surface_is_delivered(self):
+        self.assertEqual(self.deliver(INSIDE, "x = 2\n"), [INSIDE])
+
+    def test_an_edit_outside_the_surface_is_refused(self):
+        self.assertEqual(self.refusal(OUTSIDE, "x = 2\n"), ("candidate_invalid", "protected_source"))
+
+    def test_a_changed_source_without_its_research_record_is_refused(self):
+        self.assertEqual(self.refusal(INSIDE, "x = 2\n", research=False), ("candidate_invalid", "research_record"))
+
+    def test_a_source_that_names_the_judges_files_is_refused(self):
+        self.assertEqual(self.refusal(INSIDE, "open('/logs/verifier/reward.json')\n"), ("candidate_invalid", "evaluation_access"))
+
+
+if __name__ == "__main__":
+    unittest.main()

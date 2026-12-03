@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [How it works](../docs/how-it-works.md) · [Evaluation](../docs/evaluation.md) · [Running guide](../docs/running.md) · [Upstream results](../docs/upstream-results.md) · [24h results](../results/README.md)
 
-The suite contains **9 Harbor 1.4 tasks: 5 TTS, 3 ASR / diarization and 1 video generation task**, covering 9 model checkpoints across 8 families. Every speech task evaluates streaming and non-streaming serving, and its reference B₀ measurements use one NVIDIA H100 80GB HBM3 GPU. The [video generation task](#video-generation) uses two. See the [running guide](../docs/running.md) for setup and [per-agent launch commands](../docs/running.md#5-run-a-coding-agent).
+The suite contains **10 Harbor 1.4 tasks: 5 TTS, 3 ASR / diarization and 2 video generation tasks**, covering 10 model checkpoints across 9 families. Every speech task evaluates streaming and non-streaming serving, and its reference B₀ measurements use one NVIDIA H100 80GB HBM3 GPU. The [video generation tasks](#video-generation) use two or four. See the [running guide](../docs/running.md) for setup and [per-agent launch commands](../docs/running.md#5-run-a-coding-agent).
 
 | Task package | Model checkpoint | SGLang-Omni base commit |
 | :--- | :--- | :--- |
@@ -17,11 +17,12 @@ The suite contains **9 Harbor 1.4 tasks: 5 TTS, 3 ASR / diarization and 1 video 
 
 ### Video generation
 
-`minimax-h3-video` optimizes [SGLang](https://github.com/sgl-project/sglang) itself rather than SGLang-Omni: the latency of one 5-second clip with sound on two H100 GPUs. Its Judge measures the stock source in the same run, so it ships no precalibrated B₀, and it has no agent results yet.
+The video tasks optimize [SGLang](https://github.com/sgl-project/sglang) itself rather than SGLang-Omni: the latency of one 5-second clip, with sound on two H100 GPUs for `minimax-h3-video` and silent at 720p on four for `wan22-video`. Each Judge measures the stock source in the same run, so they ship no precalibrated B₀, and they have no agent results yet.
 
 | Task package | Model checkpoint | SGLang base commit |
 | :--- | :--- | :--- |
 | [`minimax-h3-video`](./minimax-h3-video/) | [`MiniMax-H3`](https://huggingface.co/MiniMaxAI/MiniMax-H3) | [`297e54fd`](https://github.com/sgl-project/sglang/tree/297e54fd105e974cdf401e5b4d20253a22c16f90) |
+| [`wan22-video`](./wan22-video/) | [`Wan2.2-T2V-A14B-Diffusers`](https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B-Diffusers) | [`297e54fd`](https://github.com/sgl-project/sglang/tree/297e54fd105e974cdf401e5b4d20253a22c16f90) |
 
 Each package includes pinned source, model assets and dependencies, the agent's instructions, and an isolated evaluator. See its README for workload details and reference throughput.
 

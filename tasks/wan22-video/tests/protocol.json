@@ -1,0 +1,90 @@
+{
+ "version": 1,
+ "source": {
+  "repo": "sgl-project/sglang",
+  "tag": "v0.5.23",
+  "revision": "297e54fd105e974cdf401e5b4d20253a22c16f90"
+ },
+ "client": {
+  "repo": "SemiAnalysisAI/InferenceX",
+  "revision": "0f7a53fc64452798b31edd4c7ea97c7214197b46",
+  "spec": "video-generation/specs/wan22-v2.yaml",
+  "base_set": "release-v1"
+ },
+ "model": {
+  "id": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+  "revision": "5be7df9619b54f4e2667b2755bc6a756675b5cd7"
+ },
+ "gpus": 4,
+ "server": {
+  "port": 30283,
+  "argv": [
+   "serve",
+   "--model-type",
+   "diffusion",
+   "--model-path",
+   "@SNAPSHOT@",
+   "--model-id",
+   "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+   "--revision",
+   "5be7df9619b54f4e2667b2755bc6a756675b5cd7",
+   "--num-gpus",
+   "4",
+   "--cfg-parallel-size",
+   "1",
+   "--ulysses-degree",
+   "4",
+   "--tp-size",
+   "1",
+   "--encoder-parallel",
+   "auto",
+   "--flow-shift",
+   "12.0",
+   "--warmup-resolutions",
+   "1280x720",
+   "--disable-conditioning-cache",
+   "--performance-mode",
+   "speed",
+   "--host",
+   "127.0.0.1",
+   "--port",
+   "30283",
+   "--enable-torch-compile",
+   "false",
+   "--dit-cpu-offload",
+   "false"
+  ],
+  "health_timeout_seconds": 3600,
+  "request_timeout_seconds": 1800,
+  "stop_timeout_seconds": 120
+ },
+ "cases": [
+  "pottery-wheel",
+  "forest-deer",
+  "watch-turntable",
+  "window-portrait",
+  "horse-meadow"
+ ],
+ "sets": {
+  "main": "main",
+  "probes": [
+   "probe2",
+   "probe6"
+  ],
+  "near_reference": {
+   "probe2": "cal2-g010",
+   "probe6": "cal6-g010"
+  }
+ },
+ "thresholds": {
+  "mean_allowance_db": 2.0,
+  "min_mean_psnr_db": 15.0,
+  "step_rate_tolerance": 0.03,
+  "fixed_time_tolerance_s": 0.5
+ },
+ "pins": {
+  "source_manifest_sha256": "43293f4e178dcacc8501f0b1bc5eadbe9947099175d36e449857ee47692a1937",
+  "client_manifest_sha256": "1c1aa47d67bef056ac87ab8ab08a66f98acd232f2e05f3fdb3398a2ec08ab546",
+  "assets_sha256": "eba1852ab1d26cf656b29463a63914ed6cef2264af91acf0bfb34437471aa0d7"
+ }
+}
