@@ -16,7 +16,7 @@ import time
 from evaluator.runner import run_plan
 
 import plan as plans
-from collect import metric
+from collect import explain, metric
 from common import HUB, PROTOCOL, PYTHON, emit, gpus_free, require
 from judge import complete
 
@@ -153,7 +153,7 @@ def run(name, tree, revision, snapshot, gpus, sets, secret, root, user):
                 )
                 result["metric"][set_id] = measured = metric(record, len(gpus))
                 if not complete(measured):
-                    result["fault"] = f"{set_id}: {measured['valid']} of {measured['scheduled']} clips valid, status {measured['status']}"
+                    result["fault"] = f"{set_id}: {measured['valid']} of {measured['scheduled']} clips valid, status {measured['status']}{explain(measured['rejected'])}"
                     return result
                 phase(f"set_done {set_id}")
             phase("done")
