@@ -34,10 +34,6 @@ TIERS = ("NONE", "NEAR", "EXACT")
 STREAMS = (("psnr_mean_db", "mean_allowance_db", "psnr_gap_db"), ("audio_psnr_db", "audio_mean_allowance_db", "audio_psnr_gap_db"))
 
 
-def complete(metric):
-    return metric["status"] == "complete" and 0 < metric["valid"] == metric["scheduled"]
-
-
 def compared(metric, guard):
     return guard["pass"] and guard["compared"] == metric["valid"]
 

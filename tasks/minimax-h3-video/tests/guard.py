@@ -6,13 +6,13 @@ frame PSNR of the picture and the PSNR of the decoded sound, and per set the mea
 that differ from their reference. A byte-identical clip counts as PSNR_CAP dB without decoding.
 """
 import hashlib
-import json
 import math
 from itertools import zip_longest
 
 import av
 import numpy as np
 
+from collect import counts, load
 from common import PSNR_CAP
 
 
@@ -79,18 +79,13 @@ def summarize(clips):
     }
 
 
-def measured(run_dir):
-    """The valid measured clips of a client run, by case."""
-    records = json.loads((run_dir / "run.json").read_text())["records"]
-    return {
-        r["case_id"]: run_dir / r["artifact_path"]
-        for r in records
-        if r["phase"] == "measurement" and r["status"] == "succeeded" and r["media"]["valid"] is True
-    }
+def measured(run_dir, excused):
+    """The measured clips of a client run that count, by case."""
+    return {r["case_id"]: run_dir / r["artifact_path"] for r in load(run_dir)["records"] if r["phase"] == "measurement" and counts(r, excused)}
 
 
-def compare_runs(ref_dir, run_dir):
-    refs = measured(ref_dir)
+def compare_runs(ref_dir, run_dir, ref_excused=(), run_excused=()):
+    refs = measured(ref_dir, ref_excused)
     clips = {case: compare(refs[case], clip) if case in refs else {"identical": False, "shape_ok": False, "reason": "no reference clip"}
-             for case, clip in measured(run_dir).items()}
+             for case, clip in measured(run_dir, run_excused).items()}
     return summarize(clips)

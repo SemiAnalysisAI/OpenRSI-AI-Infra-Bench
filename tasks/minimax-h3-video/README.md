@@ -58,7 +58,7 @@ One Judge run starts two server sessions on the same two GPUs, the candidate sou
 | `probe2`, `probe6` (5 clips each) | Picture and sound of each clip against the stock clip, and the seconds per denoising step |
 | `cal2-s010`, `cal6-s010` (stock only) | The tolerated error of this run: the probe clips again with both flow shifts raised by 1.0% |
 
-A candidate reaches `EXACT` when every `main` clip is byte-identical to the stock clip, and `NEAR` when its changed probe clips lie at most 2.0 dB further from the stock clips than the tolerated clips do, picture and sound separately. Two timing checks on the fastest clip of each set reject skipped or cached denoising steps. Anything else scores 0, and the unchanged source scores exactly 1.0.
+A candidate reaches `EXACT` when every `main` clip is byte-identical to the stock clip, and `NEAR` when its changed probe clips lie at most 2.0 dB further from the stock clips than the tolerated clips do, picture and sound separately. Two timing checks on the fastest clip of each set reject skipped or cached denoising steps. A clip that fails one of the client's media checks counts only when the stock clip of the same prompt and seed fails that check too, because some seeds give even the stock source a near-silent sound track. Anything else scores 0, and the unchanged source scores exactly 1.0.
 
 ## Validation Status
 
@@ -74,6 +74,7 @@ The Judge (`tests/test.sh`) ran twice on the unchanged source, on 2x `NVIDIA H10
 - **Startup**: each of the four server sessions needed 14 to 19 minutes from launch to its first request, against the 1,800 s limit.
 - **Memory**: the Judge and its server peaked at 6.7 GiB of anonymous and shared memory. The weights are file-backed and filled up to 122 GiB of page cache.
 - **Rules**: `python3 -I -B generation/test_judge.py` covers the delivery check on a made-up tree and the tier, gap, timing and reward rules on made-up sessions.
+- **Unlucky seeds**: seed `1435211301` gives `watch-turntable` a sound track at RMS `4.2e-5` on the stock source, below the client's `1e-4` floor; a replay on the stock source reproduced the clip byte for byte. The rule that lets such a clip count is covered by the unit tests only.
 
 Not yet executed:
 

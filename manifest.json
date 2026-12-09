@@ -264,8 +264,8 @@
       "mode": "100755"
     },
     "tasks/minimax-h3-video/README.md": {
-      "sha256": "ab55f2f378251ed52d9807124888a21135d6ac39610c230f0e44aef3c0626886",
-      "bytes": 8057,
+      "sha256": "56f646fa9e265fc97d49eecc3b9b0aa719783bffd61dfd896e003acfac2fe148",
+      "bytes": 8546,
       "mode": "100644"
     },
     "tasks/minimax-h3-video/environment/Dockerfile": {
@@ -304,13 +304,13 @@
       "mode": "100644"
     },
     "tasks/minimax-h3-video/generation/test_judge.py": {
-      "sha256": "39689d40a84beb0f36787a0d6f25797c3e70efc9ab2ed15fc8bcf51d283891c0",
-      "bytes": 7680,
+      "sha256": "d35dcee790adec043800d5262286b3dd59d8b46b20baeb3ab27a8038b206158c",
+      "bytes": 12039,
       "mode": "100644"
     },
     "tasks/minimax-h3-video/instruction.md": {
-      "sha256": "3b1260c8bea9ad94bcdc95379836fc35f97c8accfa00eb0509fc1f7a9b92e1ef",
-      "bytes": 9790,
+      "sha256": "41891d0a1211b2738da0f7398e498179825f2c59a4cc5ea3df97a630c6e6d214",
+      "bytes": 9998,
       "mode": "100644"
     },
     "tasks/minimax-h3-video/solution/solve.sh": {
@@ -324,8 +324,8 @@
       "mode": "100644"
     },
     "tasks/minimax-h3-video/tests/collect.py": {
-      "sha256": "bae02005acb21bf666f96628254778cfa1517f811e84bd2e5d014b1c33a3ec47",
-      "bytes": 2468,
+      "sha256": "6ea424695577d960d7256d9856b74381f8ed3183b1181d8f13ac5e6545c1f13d",
+      "bytes": 3618,
       "mode": "100644"
     },
     "tasks/minimax-h3-video/tests/common.py": {
@@ -334,18 +334,18 @@
       "mode": "100644"
     },
     "tasks/minimax-h3-video/tests/evaluate.py": {
-      "sha256": "6c975f3cc3a0576b12161970680a1f371506d114cd41d5c4fd9fc3b62eafae39",
-      "bytes": 5456,
+      "sha256": "771b3caff44e3c3b3bbf05b1c2cd533409cd04f45cfb1a438b50164b649f99fe",
+      "bytes": 7060,
       "mode": "100644"
     },
     "tasks/minimax-h3-video/tests/guard.py": {
-      "sha256": "42d85ef4e2a95da9a7d232681218db580ec84ddc939fc935a79e5dac98da3728",
-      "bytes": 4390,
+      "sha256": "2d34da886f0ab13741c0dad959fe9fa9a1c03e5722e10501d409a1262adcb1ef",
+      "bytes": 4358,
       "mode": "100644"
     },
     "tasks/minimax-h3-video/tests/judge.py": {
-      "sha256": "9c359d5960fa6d7431576f575bf0c265906f1ed179fe8542622ad0e460334008",
-      "bytes": 8045,
+      "sha256": "cef653db67bca8692c2a25750d878892ca63cb34d6e1a329601abadbcc8bb3d6",
+      "bytes": 7932,
       "mode": "100644"
     },
     "tasks/minimax-h3-video/tests/plan.py": {
@@ -359,8 +359,8 @@
       "mode": "100644"
     },
     "tasks/minimax-h3-video/tests/session.py": {
-      "sha256": "7f50622337debcc95b3461d2bff309e65a05b451ca462b7f0943e59d60db6062",
-      "bytes": 7560,
+      "sha256": "a051bbb23c9f4fa6b26299dc83ca97dfd7c8ad071a69bd50f6b5d7249ebd1345",
+      "bytes": 7801,
       "mode": "100644"
     },
     "tasks/minimax-h3-video/tests/test.sh": {

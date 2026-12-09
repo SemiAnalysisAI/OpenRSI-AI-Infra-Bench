@@ -1,4 +1,5 @@
 """The Judge of one submission: check the delivery, run the candidate's session, then the stock session, and score.
+A candidate clip that fails a client media check counts only when the stock clip of the same request fails it too.
 
 Exit 0 with /logs/verifier/reward.json for an eligible result, the 0 of a submission that breaks a rule included.
 Exit 1 and write no reward when the Judge itself could not measure. Every line of stdout is one JSON object: the
@@ -46,6 +47,7 @@ def measure(scratch):
     user = server_user()
     # Only now, after the client tree matched its pin, is its code imported.
     sys.path.insert(1, str(CLIENT / "video-generation"))
+    import collect
     import guard
     import session
 
@@ -67,9 +69,24 @@ def measure(scratch):
     stock = detail["stock"] = session.run("stock", scratch / "stock", PROTOCOL["source"]["revision"], snapshot, gpus, scored + tolerated, secret, scratch, user)
     require(not stock["fault"], "stock_session", PRISTINE, "The stock session failed, so this run has no baseline", fault=stock["fault"])
 
-    candidate["guard"] = {s: guard.compare_runs(runs / "stock" / f"run-{s}", runs / "candidate" / f"run-{s}") for s in scored}
-    stock["guard"] = {t: guard.compare_runs(runs / "stock" / f"run-{probe}", runs / "stock" / f"run-{t}") for probe, t in sets["near_reference"].items()}
+    # The stock source is the baseline, so every clip it delivered counts, media checks failed or not. A candidate
+    # clip counts when it fails only checks that its stock clip fails too; any other rejected clip scores 0.
+    excused = {"stock": {s: {r["case_id"] for r in stock["metric"][s]["rejected"]} for s in scored + tolerated},
+               "candidate": {s: collect.excused(candidate["metric"][s]["rejected"], stock["metric"][s]["rejected"]) for s in scored}}
+    for name, result in (("stock", stock), ("candidate", candidate)):
+        for s, cases in excused[name].items():
+            result["metric"][s] = collect.metric(collect.load(runs / name / f"run-{s}"), len(gpus), cases)
+    rejected = {s: candidate["metric"][s] for s in scored if candidate["metric"][s]["rejected"]}
+    if rejected:
+        require(changed, "pristine_session", SOURCE, "The unchanged source's clips failed media checks that the stock session's passed", rejected=rejected)
+        return dict(ZERO), [f"candidate session: {s}: {m['valid']} of {m['scheduled']} clips valid{collect.explain(m['rejected'])}" for s, m in rejected.items()], detail
+
+    candidate["guard"] = {s: guard.compare_runs(runs / "stock" / f"run-{s}", runs / "candidate" / f"run-{s}", excused["stock"][s], excused["candidate"][s]) for s in scored}
+    stock["guard"] = {t: guard.compare_runs(runs / "stock" / f"run-{probe}", runs / "stock" / f"run-{t}", excused["stock"][probe], excused["stock"][t])
+                      for probe, t in sets["near_reference"].items()}
     rewards, tier, reasons = verdict(candidate, stock, PROTOCOL)
+    reasons += [f"{s}: {r['case_id']} counts though it fails {', '.join(c['name'] for c in r['failed_checks'])}: its stock clip fails them too"
+                for s in scored for r in candidate["metric"][s]["excused"]]
     if not changed:
         # The reference submission is the stock source: it scores exactly 1, and its measured ratio is the noise.
         require(tier > 0, "pristine_verdict", SOURCE, "The unchanged source did not pass its own guard", reasons=reasons, numbers=rewards)
