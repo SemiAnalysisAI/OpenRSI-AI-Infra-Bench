@@ -19,7 +19,6 @@ from evaluator.runner import run_plan
 import plan as plans
 from collect import explain, metric
 from common import HUB, PROTOCOL, PYTHON, emit, gpus_free, inventory_sha256, require, tree_inventory
-from judge import complete
 
 SERVER = PROTOCOL["server"]
 HOST = "127.0.0.1"
@@ -123,7 +122,7 @@ def purge(uid):
 
 def run(name, tree, revision, snapshot, gpus, sets, secret, root, user):
     """Serve `tree` and run the warm clip and `sets` against it. Returns the phases reached, each finished set's
-    metric and, when the session stopped early, the fault that stopped it. The client's records stay in
+    metric and, when a request was not delivered, the fault that stopped the session. The client's records stay in
     root/judge/<name>/run-<set>."""
     out, home = root / "judge" / name, root / f"home-{name}"
     out.mkdir()
@@ -157,8 +156,10 @@ def run(name, tree, revision, snapshot, gpus, sets, secret, root, user):
                     timeout_seconds=SERVER["request_timeout_seconds"], serving_concurrency=1, numerical_identity=launched,
                 )
                 result["metric"][set_id] = measured = metric(record, len(gpus))
-                if not complete(measured):
-                    result["fault"] = f"{set_id}: {measured['valid']} of {measured['scheduled']} clips valid, status {measured['status']}{explain(measured['rejected'])}"
+                # A delivered clip that fails a media check does not stop the session: whether it counts depends on
+                # the stock clip of the same request, which evaluate.py compares once both sessions have run.
+                if measured["delivered"] < measured["scheduled"]:
+                    result["fault"] = f"{set_id}: {measured['delivered']} of {measured['scheduled']} clips delivered, status {measured['status']}{explain(measured['rejected'])}"
                     return result
                 phase(f"set_done {set_id}")
             phase("done")

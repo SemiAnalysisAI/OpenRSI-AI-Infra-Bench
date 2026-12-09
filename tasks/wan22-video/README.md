@@ -58,7 +58,7 @@ One Judge run starts two server sessions on the same four GPUs, the candidate so
 | `probe2`, `probe6` (5 clips each) | The picture of each clip against the stock clip, and the seconds per denoising step |
 | `cal2-g010`, `cal6-g010` (stock only) | The tolerated error of this run: the probe clips again with both guidance scales raised by 1.0% |
 
-A candidate reaches `EXACT` when every `main` clip is byte-identical to the stock clip, and `NEAR` when its changed probe clips lie at most 2.0 dB further from the stock clips than the tolerated clips do. Two timing checks on the fastest clip of each set reject skipped or cached denoising steps. Anything else scores 0, and the unchanged source scores exactly 1.0.
+A candidate reaches `EXACT` when every `main` clip is byte-identical to the stock clip, and `NEAR` when its changed probe clips lie at most 2.0 dB further from the stock clips than the tolerated clips do. Two timing checks on the fastest clip of each set reject skipped or cached denoising steps. A clip that fails one of the client's media checks counts only when the stock clip of the same prompt and seed fails that check too, because that failure comes from the seed, not the source. Anything else scores 0, and the unchanged source scores exactly 1.0.
 
 The tolerated error sits on the guidance scales, not on the flow shift as in the H3 task, because SGLang reads Wan2.2's flow shift from `--flow-shift` at launch and ignores it in a request. For the same reason the pinned client refuses a Wan2.2 run without a record of the launch, so the Judge hands it the served tree's digest, the server command and environment, and the GPU UUIDs.
 
@@ -76,7 +76,7 @@ The Judge (`tests/test.sh`) ran twice on the unchanged source, on 4x `NVIDIA H10
 - **Noise floor**: two sessions of the same source differed by up to 0.3% in p50 latency. With one prompt per set, one 6-step clip ran 0.9 s faster in one session, which moved the fixed time by 0.31 s; the protocol's fastest of five clips moved it by 0.05 s.
 - **Startup**: a server session needed about 13 minutes from launch to its first request, against the 3,600 s limit.
 - **Memory**: the Judge and its server peaked at 14.5 GiB of anonymous and shared memory. The weights are file-backed and filled up to 134 GiB of memory including page cache.
-- **Rules**: `python3 -I -B generation/test_judge.py` covers the delivery check on a made-up tree and the tier, gap, timing and reward rules on made-up sessions.
+- **Rules**: `python3 -I -B generation/test_judge.py` covers the delivery check on a made-up tree, the tier, gap, timing and reward rules on made-up sessions, and the rule that lets a clip failing a media check count on made-up client records. No clip of the two runs failed a media check, so that rule is covered by the unit tests only.
 
 Not yet executed:
 

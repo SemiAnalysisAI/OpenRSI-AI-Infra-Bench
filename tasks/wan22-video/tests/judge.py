@@ -31,10 +31,6 @@ from common import PSNR_CAP, Failure, require
 TIERS = ("NONE", "NEAR", "EXACT")
 
 
-def complete(metric):
-    return metric["status"] == "complete" and 0 < metric["valid"] == metric["scheduled"]
-
-
 def compared(metric, guard):
     return guard["pass"] and guard["compared"] == metric["valid"]
 

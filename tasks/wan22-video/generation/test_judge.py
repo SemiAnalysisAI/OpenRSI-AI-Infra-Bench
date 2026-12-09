@@ -3,16 +3,19 @@
 Run from the task directory: python3 -I -B generation/test_judge.py
 """
 import copy
+import json
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
 import common  # noqa: E402
+import evaluate  # noqa: E402
 from common import PROTOCOL, PSNR_CAP, Failure  # noqa: E402
-from collect import explain, metric as collect_metric  # noqa: E402
+from collect import excused, explain, metric as collect_metric  # noqa: E402
 from judge import verdict  # noqa: E402
 
 CASES = ("a", "b")
@@ -84,20 +87,79 @@ class Verdict(unittest.TestCase):
         self.assertEqual(raised.exception.envelope["status"], "infrastructure")
 
 
+def run_of(*levels, check="video.motion_presence", floor=1 / 1024):
+    """A client run of one clip per level, case "a" first; a level at or below the floor fails `check`."""
+    def record(case, level):
+        result = {"name": check, "status": "passed" if level > floor else "failed", "observed": level, "expected": {"greater_than": floor}, "detail": ""}
+        return {"case_id": case, "phase": "measurement", "status": "succeeded", "error": None, "sha256": case, "latency_seconds": 10.0,
+                "media": {"valid": result["status"] == "passed", "checks": [result]}}
+    return {"status": "partial", "plan_id": "wan22-rsi-main", "summary": {"scheduled": len(levels)},
+            "plan": {"generation": {"frame_count": 81, "fps": 16, "num_inference_steps": 40}},
+            "records": [record(case, level) for case, level in zip("abc", levels)]}
+
+
 class Records(unittest.TestCase):
     def test_a_rejected_clip_keeps_the_check_it_failed(self):
-        def record(case, motion):
-            check = {"name": "video.motion_presence", "status": "passed" if motion > 1 / 1024 else "failed", "observed": motion,
-                     "expected": {"greater_than": 1 / 1024}, "detail": "mean absolute frame difference"}
-            return {"case_id": case, "phase": "measurement", "status": "succeeded", "error": None, "sha256": case, "latency_seconds": 10.0,
-                    "media": {"valid": check["status"] == "passed", "checks": [check]}}
-        run = {"status": "partial", "plan_id": "wan22-rsi-main", "summary": {"scheduled": 2},
-               "plan": {"generation": {"frame_count": 81, "fps": 16, "num_inference_steps": 40}},
-               "records": [record("a", 0.01), record("b", 0.0009)]}
-        measured = collect_metric(run, 4)
+        measured = collect_metric(run_of(0.01, 0.0009), 4)
         self.assertEqual(measured["rejected"], [{"case_id": "b", "status": "succeeded", "error": None,
                                                  "failed_checks": [{"name": "video.motion_presence", "observed": 0.0009, "expected": {"greater_than": 1 / 1024}}]}])
         self.assertEqual(explain(measured["rejected"]), "; b succeeded, video.motion_presence observed 0.0009 expected {'greater_than': 0.0009765625}")
+
+    def test_a_rejected_clip_counts_only_when_its_stock_clip_fails_the_same_check(self):
+        candidate = collect_metric(run_of(0.03, 0.0009, 0.0009), 4)["rejected"]
+        # b's stock clip is as still and c's moves; a stock clip that fails a different check excuses nothing.
+        stock = collect_metric(run_of(0.03, 0.0008, 0.03), 4)["rejected"]
+        self.assertEqual(excused(candidate, stock), {"b"})
+        self.assertEqual(excused(candidate, collect_metric(run_of(0.03, 0.0, 0.0, check="video.picture_presence"), 4)["rejected"]), set())
+        recounted = collect_metric(run_of(0.03, 0.0009, 0.0009), 4, {"b"})
+        self.assertEqual((recounted["valid"], [r["case_id"] for r in recounted["excused"]], [r["case_id"] for r in recounted["rejected"]]), (2, ["b"], ["c"]))
+
+
+class Excuse(unittest.TestCase):
+    """evaluate.measure on two made-up sessions whose watch-turntable main clip fails the motion check in the candidate."""
+    STEPS = {"main": 40, "probe2": 2, "probe6": 6, "cal2-g010": 2, "cal6-g010": 6}
+
+    def judge(self, stock_still):
+        def run(name, tree, revision, snapshot, gpus, sets, secret, root, user):
+            result = {"phases": [], "metric": {}, "fault": None}
+            for s in sets:
+                out = root / "judge" / name / f"run-{s}"
+                (out / "artifacts").mkdir(parents=True)
+                records = []
+                for case in PROTOCOL["cases"]:
+                    # Same bytes for the same request in both sessions, and for a cal set and its probe: no decoding.
+                    (out / "artifacts" / f"{case}.mp4").write_bytes(f"{s.split('-')[0].replace('cal', 'probe')}/{case}".encode())
+                    still = s == "main" and case == "watch-turntable" and (name == "candidate" or stock_still)
+                    check = {"name": "video.motion_presence", "status": "failed" if still else "passed", "observed": 0.0009 if still else 0.03,
+                             "expected": {"greater_than": 1 / 1024}}
+                    records.append({"case_id": case, "phase": "measurement", "status": "succeeded", "error": None, "sha256": case,
+                                    "artifact_path": f"artifacts/{case}.mp4", "latency_seconds": 16 + self.STEPS[s] * (2.0 if name == "stock" else 1.6),
+                                    "media": {"valid": not still, "checks": [check]}})
+                run = {"status": "partial", "plan_id": s, "summary": {"scheduled": len(records)}, "records": records,
+                       "plan": {"generation": {"frame_count": 81, "fps": 16, "num_inference_steps": self.STEPS[s]}}}
+                (out / "run.json").write_text(json.dumps(run))
+                result["metric"][s] = collect_metric(run, len(gpus))
+            return result
+
+        fake = types.ModuleType("session")
+        fake.run = run
+        # guard imports PyAV and NumPy, which only decode clips that differ from their reference.
+        modules = {"session": fake, "av": types.ModuleType("av"), "numpy": types.ModuleType("numpy")}
+        gpus = [{"index": str(i), "name": "NVIDIA H100 80GB HBM3"} for i in range(PROTOCOL["gpus"])]
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(sys.modules, modules), mock.patch.multiple(
+                evaluate, scope=lambda: ({}, [INSIDE]), hardware=lambda: gpus, assets=lambda: None, client=lambda: None,
+                server_user=lambda: None, copy_tree=lambda *a: None, pristine_copy=lambda *a: None, inventory_sha256=lambda i: "0" * 64):
+            return evaluate.measure(Path(tmp))
+
+    def test_a_clip_whose_stock_clip_fails_the_same_check_counts(self):
+        rewards, reasons, _ = self.judge(stock_still=True)
+        self.assertEqual((rewards["tier"], rewards["valid"]), (2, 1))
+        self.assertIn("main: watch-turntable counts though it fails video.motion_presence: its stock clip fails them too", reasons)
+
+    def test_a_clip_whose_stock_clip_passes_scores_0(self):
+        rewards, reasons, _ = self.judge(stock_still=False)
+        self.assertEqual(rewards["reward"], 0.0)
+        self.assertIn("main: 4 of 5 clips valid; watch-turntable succeeded, video.motion_presence observed 0.0009", reasons[0])
 
 
 class Delivery(unittest.TestCase):
