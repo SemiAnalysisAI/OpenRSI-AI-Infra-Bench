@@ -1064,8 +1064,8 @@
       "mode": "100644"
     },
     "tasks/wan22-video/generation/test_judge.py": {
-      "sha256": "fa49cbd4f838571dd1fa7f21c049b4b4c36e28be6d16db98195598fcfb212cc0",
-      "bytes": 5969,
+      "sha256": "cec3ea2262dbf0d9803d31972f9e9bdd2698fae71b9be8c4f31c2a17ba04afd7",
+      "bytes": 7353,
       "mode": "100644"
     },
     "tasks/wan22-video/instruction.md": {
@@ -1084,8 +1084,8 @@
       "mode": "100644"
     },
     "tasks/wan22-video/tests/collect.py": {
-      "sha256": "32fb9aaa9b2e4ba9e1d745cebf183689b3efef729ba792f190627fb597209b46",
-      "bytes": 1436,
+      "sha256": "bae02005acb21bf666f96628254778cfa1517f811e84bd2e5d014b1c33a3ec47",
+      "bytes": 2468,
       "mode": "100644"
     },
     "tasks/wan22-video/tests/common.py": {
@@ -1119,8 +1119,8 @@
       "mode": "100644"
     },
     "tasks/wan22-video/tests/session.py": {
-      "sha256": "346226e34aefe9c960c5ef4b2ea93e8b1c6f7d87bb9aba3dd1704a9cbe4371e4",
-      "bytes": 8113,
+      "sha256": "60381f212db4795d15a17f4d8801f425a5a2d7422d93eaa5f789064942a7c983",
+      "bytes": 8153,
       "mode": "100644"
     },
     "tasks/wan22-video/tests/test.sh": {

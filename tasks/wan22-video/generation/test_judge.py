@@ -12,6 +12,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
 import common  # noqa: E402
 from common import PROTOCOL, PSNR_CAP, Failure  # noqa: E402
+from collect import explain, metric as collect_metric  # noqa: E402
 from judge import verdict  # noqa: E402
 
 CASES = ("a", "b")
@@ -81,6 +82,22 @@ class Verdict(unittest.TestCase):
         with self.assertRaises(Failure) as raised:
             verdict(copy.deepcopy(candidate), base, PROTOCOL)
         self.assertEqual(raised.exception.envelope["status"], "infrastructure")
+
+
+class Records(unittest.TestCase):
+    def test_a_rejected_clip_keeps_the_check_it_failed(self):
+        def record(case, motion):
+            check = {"name": "video.motion_presence", "status": "passed" if motion > 1 / 1024 else "failed", "observed": motion,
+                     "expected": {"greater_than": 1 / 1024}, "detail": "mean absolute frame difference"}
+            return {"case_id": case, "phase": "measurement", "status": "succeeded", "error": None, "sha256": case, "latency_seconds": 10.0,
+                    "media": {"valid": check["status"] == "passed", "checks": [check]}}
+        run = {"status": "partial", "plan_id": "wan22-rsi-main", "summary": {"scheduled": 2},
+               "plan": {"generation": {"frame_count": 81, "fps": 16, "num_inference_steps": 40}},
+               "records": [record("a", 0.01), record("b", 0.0009)]}
+        measured = collect_metric(run, 4)
+        self.assertEqual(measured["rejected"], [{"case_id": "b", "status": "succeeded", "error": None,
+                                                 "failed_checks": [{"name": "video.motion_presence", "observed": 0.0009, "expected": {"greater_than": 1 / 1024}}]}])
+        self.assertEqual(explain(measured["rejected"]), "; b succeeded, video.motion_presence observed 0.0009 expected {'greater_than': 0.0009765625}")
 
 
 class Delivery(unittest.TestCase):
